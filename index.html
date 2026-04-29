@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tip Calculator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      color: #1a1a2e;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 0.4rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-wrap span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+      font-size: 1rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.2rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #6c63ff;
+      background: #fff;
+    }
+
+    .tip-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tip-btn {
+      padding: 0.65rem 0;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fafafa;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #444;
+    }
+
+    .tip-btn:hover {
+      border-color: #6c63ff;
+      color: #6c63ff;
+    }
+
+    .tip-btn.active {
+      background: #6c63ff;
+      border-color: #6c63ff;
+      color: #fff;
+    }
+
+    .results {
+      background: #1a1a2e;
+      border-radius: 12px;
+      padding: 1.5rem;
+      color: #fff;
+      margin-top: 1rem;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem 0;
+    }
+
+    .result-row:not(:last-child) {
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .result-label {
+      font-size: 0.9rem;
+      color: #aaa;
+    }
+
+    .result-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .result-value.highlight {
+      color: #a78bfa;
+      font-size: 1.4rem;
+    }
+
+    .reset-btn {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0.8rem;
+      background: transparent;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:hover {
+      border-color: #ff6b6b;
+      color: #ff6b6b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>💰 Tip Calculator</h1>
+    <p class="subtitle">Split the bill with ease</p>
+
+    <div class="input-wrap">
+      <label for="bill">Bill Amount</label>
+      <span>$</span>
+      <input type="number" id="bill" placeholder="0.00" min="0" step="0.01" oninput="calculate()" />
+    </div>
+
+    <label>Tip %</label>
+    <div class="tip-buttons">
+      <button class="tip-btn" onclick="setTip(10, this)">10%</button>
+      <button class="tip-btn active" onclick="setTip(15, this)">15%</button>
+      <button class="tip-btn" onclick="setTip(20, this)">20%</button>
+      <button class="tip-btn" onclick="setTip(25, this)">25%</button>
+    </div>
+
+    <div class="input-wrap">
+      <label for="people">Number of People</label>
+      <span>#</span>
+      <input type="number" id="people" placeholder="1" min="1" value="1" oninput="calculate()" />
+    </div>
+
+    <div class="results">
+      <div class="result-row">
+        <span class="result-label">Tip Amount</span>
+        <span class="result-value" id="tipAmount">$0.00</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Total</span>
+        <span class="result-value" id="total">$0.00</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Per Person</span>
+        <span class="result-value highlight" id="perPerson">$0.00</span>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="reset()">Reset</button>
+  </div>
+
+  <script>
+    let selectedTip = 15;
+
+    function setTip(percent, btn) {
+      selectedTip = percent;
+      document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      calculate();
+    }
+
+    function calculate() {
+      const bill = parseFloat(document.getElementById('bill').value) || 0;
+      const people = parseInt(document.getElementById('people').value) || 1;
+      const tip = bill * (selectedTip / 100);
+      const total = bill + tip;
+      const perPerson = total / people;
+
+      document.getElementById('tipAmount').textContent = '$' + tip.toFixed(2);
+      document.getElementById('total').textContent = '$' + total.toFixed(2);
+      document.getElementById('perPerson').textContent = '$' + perPerson.toFixed(2);
+    }
+
+    function reset() {
+      document.getElementById('bill').value = '';
+      document.getElementById('people').value = '1';
+      document.getElementById('tipAmount').textContent = '$0.00';
+      document.getElementById('total').textContent = '$0.00';
+      document.getElementById('perPerson').textContent = '$0.00';
+    }
+  </script>
+</body>
+</html>
